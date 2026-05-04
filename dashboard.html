@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Performance Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">
+            <i class="fa-solid fa-brain nav-icon"></i>
+            <h1>AuraMinds AI</h1>
+        </div>
+        <div class="links">
+            <a href="/"><i class="fa-solid fa-magnifying-glass-chart"></i> Predict</a>
+            <a href="/dashboard" class="active"><i class="fa-solid fa-chart-pie"></i> Model Dashboard</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="card" style="max-width: 1200px;">
+            <div class="header-section">
+                <h2 class="card-title">Algorithm Performance Comparison</h2>
+                <p class="card-subtitle">Deep dive into the evaluated benchmarking metrics across 7 machine learning models.</p>
+            </div>
+            
+            {% if metrics %}
+                <div class="dashboard-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title"><i class="fa-solid fa-ranking-star" style="color: var(--secondary);"></i> Overarching F1 Score vs Accuracy</h3>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title"><i class="fa-solid fa-spider" style="color: var(--secondary);"></i> Top 3 Models Radar Comparison</h3>
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container" style="margin-top: 2rem;">
+                    <h3 class="chart-title"><i class="fa-solid fa-list-check" style="color: var(--secondary);"></i> Comprehensive Metrics Breakdown</h3>
+                    <canvas id="lineChart" style="max-height: 400px;"></canvas>
+                </div>
+
+                <script id="metricsData" type="application/json">
+                    {{ metrics | tojson | safe }}
+                </script>
+                <script>
+                    const metricsData = JSON.parse(document.getElementById('metricsData').textContent);
+                    const labels = Object.keys(metricsData);
+                    
+                    const accuracies = labels.map(l => (metricsData[l].Accuracy * 100).toFixed(2));
+                    const f1Scores = labels.map(l => (metricsData[l].F1 * 100).toFixed(2));
+                    const precisions = labels.map(l => (metricsData[l].Precision * 100).toFixed(2));
+                    const recalls = labels.map(l => (metricsData[l].Recall * 100).toFixed(2));
+
+                    // Globals
+                    Chart.defaults.color = '#94a3b8';
+                    Chart.defaults.font.family = 'Inter';
+
+                    // 1. Grouped Bar Chart
+                    const ctxBar = document.getElementById('barChart').getContext('2d');
+                    new Chart(ctxBar, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                {
+                                    label: 'Accuracy (%)',
+                                    data: accuracies,
+                                    backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                                    borderRadius: 4
+                                },
+                                {
+                                    label: 'F1 Score (%)',
+                                    data: f1Scores,
+                                    backgroundColor: 'rgba(168, 85, 247, 0.7)',
+                                    borderRadius: 4
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } },
+                            plugins: {
+                                legend: { position: 'bottom' }
+                            }
+                        }
+                    });
+
+                    // Top 3 Models
+                    const sortedLabels = [...labels].sort((a,b) => metricsData[b].F1 - metricsData[a].F1);
+                    const top3 = sortedLabels.slice(0, 3);
+                    const colors = [
+                        {bg: 'rgba(244, 63, 94, 0.3)', border: '#f43f5e'},
+                        {bg: 'rgba(56, 189, 248, 0.3)', border: '#38bdf8'},
+                        {bg: 'rgba(16, 185, 129, 0.3)', border: '#10b981'},
+                    ];
+                    
+                    const radarDatasets = top3.map((model, idx) => ({
+                        label: model,
+                        data: [
+                            (metricsData[model].Accuracy * 100).toFixed(2),
+                            (metricsData[model].Precision * 100).toFixed(2),
+                            (metricsData[model].Recall * 100).toFixed(2),
+                            (metricsData[model].F1 * 100).toFixed(2)
+                        ],
+                        backgroundColor: colors[idx].bg,
+                        borderColor: colors[idx].border,
+                        pointBackgroundColor: colors[idx].border,
+                        borderWidth: 2
+                    }));
+
+                    const ctxRadar = document.getElementById('radarChart').getContext('2d');
+                    new Chart(ctxRadar, {
+                        type: 'radar',
+                        data: {
+                            labels: ['Accuracy', 'Precision', 'Recall', 'F1 Score'],
+                            datasets: radarDatasets
+                        },
+                        options: {
+                            responsive: true,
+                            scales: { 
+                                r: { 
+                                    angleLines: { color: 'rgba(255,255,255,0.1)' },
+                                    grid: { color: 'rgba(255,255,255,0.1)' },
+                                    pointLabels: { color: '#e2e8f0', font: { size: 14 } },
+                                    ticks: { display: false, max: 100 }
+                                } 
+                            },
+                            plugins: {
+                                legend: { position: 'bottom' }
+                            }
+                        }
+                    });
+
+                    const ctxLine = document.getElementById('lineChart').getContext('2d');
+                    new Chart(ctxLine, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                { label: 'Accuracy', data: accuracies, borderColor: '#6366f1', tension: 0.4, fill: false },
+                                { label: 'Precision', data: precisions, borderColor: '#10b981', tension: 0.4, fill: false },
+                                { label: 'Recall', data: recalls, borderColor: '#f59e0b', tension: 0.4, fill: false },
+                                { label: 'F1 Score', data: f1Scores, borderColor: '#f43f5e', tension: 0.4, fill: false }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { color: 'rgba(255,255,255,0.05)' } } },
+                            plugins: {
+                                legend: { position: 'bottom' }
+                            }
+                        }
+                    });
+                </script>
+            {% else %}
+                <p style="text-align: center; color: var(--text-muted);">Metrics not available. Please wait for model training to finish.</p>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

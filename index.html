@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Load FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">
+            <i class="fa-solid fa-brain nav-icon"></i>
+            <h1>AuraMinds AI</h1>
+        </div>
+        <div class="links">
+            <a href="/" class="active"><i class="fa-solid fa-magnifying-glass-chart"></i> Predict</a>
+            <a href="/dashboard"><i class="fa-solid fa-chart-pie"></i> Model Dashboard</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="card form-container">
+            <div class="header-section">
+                <h2 class="card-title">Stress Risk Assessment</h2>
+                <p class="card-subtitle">Complete this interactive questionnaire to let our optmized AI assess your potential growing stress.</p>
+            </div>
+            
+            <form action="/predict" method="POST" id="assessmentForm">
+                
+                <div class="section-badge"><i class="fa-solid fa-id-card"></i> 1. Personal Profile</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-venus-mars"></i> Gender</label>
+                        <select name="Gender" required>
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-briefcase"></i> Occupation</label>
+                        <select name="Occupation" required>
+                            <option value="Corporate">Corporate</option>
+                            <option value="Student">Student</option>
+                            <option value="Housewife">Housewife</option>
+                            <option value="Business">Business</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-user-tie"></i> Self Employed</label>
+                        <select name="self_employed" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-house-chimney-medical"></i> Family History</label>
+                        <select name="family_history" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-badge"><i class="fa-solid fa-person-running"></i> 2. Lifestyle & Habits</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-door-open"></i> Days Indoors</label>
+                        <select name="Days_Indoors" required>
+                            <option value="1-14 days">1-14 days</option>
+                            <option value="15-30 days">15-30 days</option>
+                            <option value="31-60 days">31-60 days</option>
+                            <option value="More than 2 months">More than 2 months</option>
+                            <option value="Go out Every day">Go out Every day</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-arrows-spin"></i> Changes in Habits</label>
+                        <select name="Changes_Habits" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="Maybe">Maybe</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-heart-crack"></i> Social Weakness</label>
+                        <select name="Social_Weakness" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="Maybe">Maybe</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-briefcase-blank"></i> Work Interest</label>
+                        <select name="Work_Interest" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="Maybe">Maybe</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-badge"><i class="fa-solid fa-head-side-virus"></i> 3. Current Mental State</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-book-medical"></i> Mental Health History</label>
+                        <select name="Mental_Health_History" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="Maybe">Maybe</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-masks-theater"></i> Mood Swings</label>
+                        <select name="Mood_Swings" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-person-drowning"></i> Coping Struggles</label>
+                        <select name="Coping_Struggles" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-pills"></i> Current Treatment</label>
+                        <select name="treatment" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-comments"></i> Mental Health Interview</label>
+                        <select name="mental_health_interview" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="Maybe">Maybe</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-hand-holding-medical"></i> Care Options</label>
+                        <select name="care_options" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="Not sure">Not sure</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn">
+                    <span class="btn-text">Generate AI Assessment</span>
+                    <i class="fa-solid fa-wand-magic-sparkles" style="margin-left: 8px;"></i>
+                </button>
+            </form>
+        </div>
+    </main>
+    <script>
+        document.getElementById('assessmentForm').addEventListener('submit', function() {
+            var btn = document.getElementById('submitBtn');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Analyzing Details...';
+            btn.style.opacity = '0.8';
+            btn.style.cursor = 'not-allowed';
+        });
+    </script>
+</body>
+</html>

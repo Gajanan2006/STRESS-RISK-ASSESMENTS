@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">
+            <i class="fa-solid fa-brain nav-icon"></i>
+            <h1>AuraMinds AI</h1>
+        </div>
+        <div class="links">
+            <a href="/"><i class="fa-solid fa-magnifying-glass-chart"></i> Predict</a>
+            <a href="/dashboard"><i class="fa-solid fa-chart-pie"></i> Model Dashboard</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="card result-card {% if prediction == 'Yes' %}yes{% elif prediction == 'No' %}no{% endif %}">
+            
+            {% if error %}
+                <i class="fa-solid fa-triangle-exclamation result-icon" style="color: #ef4444;"></i>
+                <h2 style="color: #ef4444;">Error Encountered</h2>
+                <p>{{ error }}</p>
+                <a href="/" class="btn-secondary">Go Back</a>
+            {% else %}
+                
+                {% if prediction == 'Yes' %}
+                    <i class="fa-solid fa-heart-pulse result-icon"></i>
+                {% else %}
+                    <i class="fa-solid fa-shield-heart result-icon"></i>
+                {% endif %}
+
+                <p class="card-subtitle">AI Assessment Complete</p>
+                <p style="margin-top: 10px; font-weight: 600; font-size: 1.1rem;">Growing Stress Risk Detected:</p>
+                <h2>{{ prediction }}</h2>
+                
+                {% if prediction == 'Yes' %}
+                    <p style="color: var(--text-muted); margin-top: 1rem; line-height: 1.6;">
+                        Our highest-accuracy model indicates that you might be experiencing growing stress. Consider reviewing your work-life balance or speaking to a professional for support.
+                    </p>
+                {% else %}
+                    <p style="color: var(--text-muted); margin-top: 1rem; line-height: 1.6;">
+                        Our model predicts low signs of growing stress based on your entries. Continue prioritizing your mental well-being and maintaining healthy habits!
+                    </p>
+                {% endif %}
+                <br>
+                <div style="margin-top: 2rem;">
+                    <a href="/" class="btn-secondary"><i class="fa-solid fa-arrow-rotate-left"></i> Take Another Assessment</a>
+                    <a href="/dashboard" class="btn-secondary" style="background: linear-gradient(135deg, var(--secondary), var(--primary)); border: none;"><i class="fa-solid fa-chart-column"></i> View Model Dashboard</a>
+                </div>
+            {% endif %}
+
+        </div>
+    </main>
+</body>
+</html>
